@@ -1,14 +1,26 @@
-file(GLOB esp32_drv_srcs "./esp32_drv*.cc")
-file(GLOB esp32_wrapper_srcs "./esp32_wrapper*.cc")
+# SmartFusionOS MCAL for ESP32
+# AUTOSAR Classic Platform style MCAL drivers on top of ESP-IDF.
+
+# Common (DET, etc.)
+file(GLOB_RECURSE common_srcs "./common/src/*.c")
+
+# MCAL modules
+file(GLOB_RECURSE mcal_srcs "./mcal/*/src/*.c")
 
 set(src_files
-    ${esp32_drv_srcs}
-    ${esp32_wrapper_srcs}
+    ${common_srcs}
+    ${mcal_srcs}
 )
 
-set(include_dirs    
-    esp32_drv
-    esp32_wrapper
+set(include_dirs
+    include                 # Std_Types.h, Det.h, MemMap.h
+    common/inc
+    mcal/port/inc
+    mcal/dio/inc
+    mcal/mcu/inc
+    mcal/i2c/inc
+    mcal/spi/inc
+    mcal/can/inc
 )
 
 set(requires
@@ -17,15 +29,10 @@ set(requires
     esp_wifi
     nvs_flash
     sdmmc
-)
-
-set(priv_requires
-
+    esp_pm
 )
 
 idf_component_register(SRCS ${src_files}
             INCLUDE_DIRS ${include_dirs}
-            EMBED_TXTFILES ${embed_files}
             REQUIRES ${requires}
-            PRIV_REQUIRES ${priv_requires}
 )
