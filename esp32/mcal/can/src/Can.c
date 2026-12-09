@@ -31,12 +31,11 @@ void Can_Init(const Can_ConfigType *ConfigPtr)
 
     twai_general_config_t g_config = TWAI_GENERAL_CONFIG_DEFAULT(
         (gpio_num_t)c->TxPin, (gpio_num_t)c->RxPin, TWAI_MODE_NORMAL);
-    twai_timing_config_t t_config;
-    switch (c->BaudRate) {
-        case 500000: t_config = TWAI_TIMING_CONFIG_500KBITS();   break;
-        case 250000: t_config = TWAI_TIMING_CONFIG_250KBITS();   break;
-        case 125000: t_config = TWAI_TIMING_CONFIG_125KBITS();   break;
-        default:     t_config = TWAI_TIMING_CONFIG_500KBITS();   break;
+    twai_timing_config_t t_config = TWAI_TIMING_CONFIG_500KBITS();
+    if (c->BaudRate == 250000) {
+        t_config = (twai_timing_config_t)TWAI_TIMING_CONFIG_250KBITS();
+    } else if (c->BaudRate == 125000) {
+        t_config = (twai_timing_config_t)TWAI_TIMING_CONFIG_125KBITS();
     }
     twai_filter_config_t f_config = TWAI_FILTER_CONFIG_ACCEPT_ALL();
     if (twai_driver_install(&g_config, &t_config, &f_config) != ESP_OK) {

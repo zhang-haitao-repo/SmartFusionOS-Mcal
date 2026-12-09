@@ -71,7 +71,9 @@ void I2c_Init(const I2c_ConfigType *ConfigPtr)
 
 void I2c_DeInit(void)
 {
-    if (I2c_BusHandle) { i2c_master_bus_rm_device(I2c_BusHandle); I2c_BusHandle = NULL; }
+    /* ESP-IDF has no API to delete a bus handle; devices are added/removed
+     * per-transaction in I2c_TransmitJob, so just reset our state. */
+    I2c_BusHandle = NULL;
     I2c_ConfigPtr = NULL;
     I2c_HwStatus = I2C_UNINIT;
 }

@@ -46,15 +46,13 @@ Std_ReturnType Mcu_InitClock(Mcu_ClockType ClockSetting)
         return E_NOT_OK;
     }
     uint32_t mhz = Mcu_ConfigPtr->ClockConfig[ClockSetting].CpuClockMHz;
-    /* ESP32 supports 80/160/240 MHz; other values fall back to 240 */
-    rtc_cpu_freq_t freq;
-    switch (mhz) {
-        case 80:  freq = RTC_CPU_FREQ_80M;  break;
-        case 160: freq = RTC_CPU_FREQ_160M; break;
-        case 240: freq = RTC_CPU_FREQ_240M; break;
-        default:  freq = RTC_CPU_FREQ_240M; break;
+    /* ESP-IDF v5.x: convert MHz to config then apply (portable across targets) */
+    rtc_cpu_freq_config_t cfg;
+    if (!rtc_clk_cpu_freq_mhz_to_config(mhz, &cfg)) {
+        Det_ReportError(MCU_MODULE_ID, MCU_INSTANCE_ID, MCU_API_INITCLOCK, MCU_E_PARAM_CLOCK);
+        return E_NOT_OK;
     }
-    rtc_clk_cpu_freq_set(freq);
+    rtc_clk_cpu_freq_set_config(&cfg);
     Mcu_PllStatus = MCU_PLL_LOCKED;
     return E_OK;
 }

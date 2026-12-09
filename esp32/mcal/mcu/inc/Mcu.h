@@ -64,5 +64,6 @@ void          Mcu_GetVersionInfo(Std_VersionInfoType *VersionInfoPtr);
 #define MCU_E_PARAM_MODE     0x0CU
 #define MCU_E_UNINIT         0x0FU
 #define MCU_E_PLL_NOT_LOCKED 0x12U
+#define MCU_E_PARAM_POINTER  0x13U
 
 #endif /* MCU_H */

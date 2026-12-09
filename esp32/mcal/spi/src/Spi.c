@@ -48,7 +48,8 @@ void Spi_Init(const Spi_ConfigType *ConfigPtr)
     /* Initialize one ESP-IDF SPI bus per distinct HwUnit used by jobs */
     for (uint8_t j = 0; j < ConfigPtr->NumJobs; ++j) {
         const Spi_JobConfigType *job = &ConfigPtr->Jobs[j];
-        spi_host_device_t host = (job->HwUnit == 1) ? HSPI_HOST : VSPI_HOST;
+        /* SPI2_HOST is available on all targets (VSPI on ESP32, SPI2 on S3/C3) */
+        spi_host_device_t host = SPI2_HOST;
         spi_bus_config_t buscfg = {
             .mosi_io_num = 13, .miso_io_num = 12, .sclk_io_num = 14,
             .quadwp_io_num = -1, .quadhd_io_num = -1, .max_transfer_sz = 4096,
